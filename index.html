@@ -18,7 +18,10 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-
 .pill[aria-pressed=true]{background:#d8eefb;border-color:#6ea0be;font-weight:750}
 .tabs,.settings,.actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
 .settings{margin-bottom:15px}.settings label{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
-.extra-settings summary{display:list-item;cursor:pointer}.extra-settings[open] button{margin-top:6px}
+.extra-settings{width:100%}
+.extra-settings summary{display:list-item;width:max-content;cursor:pointer;margin-left:auto}
+.settings-panel{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px;margin-top:8px;background:#fffdf8;border:1px solid var(--line);border-radius:18px}
+.extra-settings:not([open]) .settings-panel{display:none}
 .board{background:#fffdf8;border:1px solid #e8d8ca;border-radius:30px;padding:clamp(14px,4vw,32px);text-align:center;box-shadow:0 12px 28px #55473812}
 .progress{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;margin-bottom:14px;font-weight:700}
 progress{width:100%;accent-color:#4e9b74;height:14px}
@@ -46,16 +49,32 @@ progress{width:100%;accent-color:#4e9b74;height:14px}
 .primary{background:#dff2de;border-color:#91b49a;font-weight:750}.finish{margin:16px 0;font-size:clamp(1.2rem,4vw,1.8rem)}
 [hidden]{display:none!important}@media(prefers-reduced-motion:reduce){.mascot.jump,.candy.eaten{animation:none}}
 @media(max-width:540px){
-  main{padding-top:12px;padding-bottom:16px}
-  .tabs{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-  .tabs .pill{padding:6px 3px;font-size:.86rem}
+  main{padding:12px 12px 16px}
+  header{gap:10px;margin-bottom:6px}.heading{gap:9px}.studio-logo{width:42px;border-radius:12px}
+  h1{font-size:clamp(1.12rem,5.4vw,1.42rem);line-height:1.15}
+  .tabs{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;background:#edf5f6;border:1px solid #d8e6e8;border-radius:16px}
+  .tabs .pill{padding:5px 3px;font-size:.81rem;border:1px solid transparent;border-radius:11px;background:transparent}
+  .tabs .pill[aria-pressed=true]{background:#fffdf8;border-color:#b0d2df}
   .pill,select{min-height:44px}
-  .settings{gap:6px;margin-bottom:10px}.settings label{max-width:100%;gap:4px}.settings select{max-width:100%}
-  .board{padding:11px;border-radius:22px}.mascot{width:76px}
-  .progress{margin-bottom:7px}.candy{margin:10px 14px}.candy::before,.candy::after{width:12px}
+  .settings{margin-bottom:6px}.extra-settings summary{padding:10px 4px;border:0;background:transparent;font-size:.84rem}
+  .settings-panel{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:9px;margin-top:0}
+  .settings-panel label{grid-column:1/-1;display:grid;gap:4px;font-size:.82rem}
+  .settings-panel select{width:100%;min-width:0}
+  .settings-panel button{padding:6px 4px;font-size:.84rem}
+  .board{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px 7px;padding:11px;border-radius:20px}
+  .progress,.board #exercise > *,.board #finished{grid-column:1/-1}
+  .board #exercise{display:contents}
+  .board #exercise > .instruction{grid-column:2;grid-row:2;text-align:left;align-self:center}
+  .mascot{grid-column:1;grid-row:2;width:52px;align-self:center;margin:0}
+  .board #finished{grid-column:2}
+  .progress{margin:0;font-size:.84rem}.candy{justify-self:center;margin:1px 14px}.candy::before,.candy::after{width:12px}
   .candy::before{left:-12px}.candy::after{right:-12px}
-  .legend{gap:3px 9px;font-size:.74rem;margin:4px 0 10px}
-  .picture{border-radius:12px}
+  .legend{gap:2px 8px;font-size:.72rem;margin:0}
+  #listen{margin:3px 0 0}
+  .choices{margin:0 auto}.picture{border-radius:12px}
+  .notice{min-height:0;margin:0;font-size:.83rem}.notice:empty{display:none}
+  .actions{display:grid;grid-template-columns:1fr auto;gap:6px;margin:0}
+  .actions button{padding:6px 9px;font-size:.87rem}
 }
 @media(orientation:landscape) and (max-height:520px){
   .mascot{width:70px}.choices:not(.listening-choices){grid-template-columns:repeat(6,minmax(0,1fr));width:min(100%,600px)}
@@ -73,6 +92,9 @@ progress{width:100%;accent-color:#4e9b74;height:14px}
     </nav>
   </header>
   <div class="settings">
+    <details class="extra-settings">
+      <summary class="pill">Настройки</summary>
+      <div class="settings-panel">
     <label id="orderSetting">Порядок букв
       <select id="order">
         <option value="direct">Согласная + гласная</option>
@@ -85,9 +107,8 @@ progress{width:100%;accent-color:#4e9b74;height:14px}
       <select id="letter"><option value="МНРЛГЙ">М, Н, Р, Л, Г, Й</option><option>М</option><option>Н</option><option>Р</option><option>Л</option><option>Г</option><option>Й</option></select>
     </label>
     <button type="button" class="pill" id="restart">Новый раунд</button>
-    <details class="extra-settings">
-      <summary class="pill">Настройки</summary>
       <button type="button" class="pill" id="syllables" aria-pressed="false">Тренировка слогов</button>
+      </div>
     </details>
   </div>
   <section class="board" aria-label="Игровое поле">
@@ -100,7 +121,7 @@ progress{width:100%;accent-color:#4e9b74;height:14px}
       <div class="legend" id="legend"><span class="vowel">● Гласный звук</span><span class="hard">● Твёрдый согласный звук</span><span class="soft">● Мягкий согласный звук</span></div>
       <div id="choices" class="choices" aria-label="Выбери картинку"></div>
       <p id="notice" class="notice" role="status"></p>
-      <div class="actions">
+      <div class="actions" id="actions">
         <button type="button" class="pill primary" id="feed">Угостить капибару</button>
         <button type="button" class="pill" id="again">Ещё раз</button>
       </div>
@@ -250,7 +271,7 @@ function start() {
   }
   byId('orderSetting').hidden = mode !== 'syllables';
   byId('letterSetting').hidden = mode === 'words';
-  byId('feed').hidden = byId('again').hidden = mode !== 'syllables';
+  byId('actions').hidden = mode !== 'syllables';
   byId('choices').hidden = mode === 'syllables';
   byId('choices').classList.toggle('listening-choices', mode === 'listening');
   byId('choices').setAttribute('aria-label',mode === 'words' ? 'Выбери картинку' : 'Выбери слог');
@@ -355,6 +376,7 @@ for (const level of ['syllables','words','listening']) {
   byId(level).onclick = () => {
     if (mode === level) return;
     mode = level;
+    byId('syllables').closest('details').open = false;
     start();
   };
 }
